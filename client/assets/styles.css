@@ -207,6 +207,9 @@ legend { color: #53665b; font-size: .82rem; font-weight: 700; padding: 0 .35rem;
 @media (min-width: 1100px) {
   .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+@media (min-width: 1024px) {
+  :root { font-size: 125%; }
+}
 @media (max-width: 900px) {
   .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dashboard-columns { grid-template-columns: 1fr; }
