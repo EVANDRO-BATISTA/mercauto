@@ -66,15 +66,6 @@ if /I not "%CURRENT_BRANCH%"=="%BRANCH%" (
   exit /b 1
 )
 
-set "HAS_CHANGES="
-for /f "delims=" %%S in ('git status --porcelain --untracked-files^=no') do set "HAS_CHANGES=1"
-if defined HAS_CHANGES (
-  echo Existem alteracoes locais em arquivos versionados. Revise-as antes de atualizar.
-  popd
-  pause
-  exit /b 1
-)
-
 choice /C SN /N /M "O servico do MECAUTO esta PARADO? [S/N] "
 if errorlevel 2 (
   echo Pare o servico antes de atualizar.
@@ -92,10 +83,23 @@ if errorlevel 1 (
   exit /b 1
 )
 
-git merge --ff-only FETCH_HEAD
+echo.
+echo Arquivos versionados com alteracoes locais, se houver:
+git status --short --untracked-files=no
+echo.
+echo A sincronizacao substituira alteracoes e commits locais pelos arquivos da branch %BRANCH%.
+echo O arquivo server\data\mecauto.sqlite, server\.env e server\uploads nao serao removidos.
+choice /C SN /N /M "Continuar com a sincronizacao? [S/N] "
+if errorlevel 2 (
+  echo Atualizacao cancelada. Nenhum arquivo foi substituido.
+  popd
+  pause
+  exit /b 1
+)
+
+git reset --hard FETCH_HEAD
 if errorlevel 1 (
-  echo Nao foi possivel aplicar a atualizacao automaticamente.
-  echo Verifique a branch local e as alteracoes no repositorio.
+  echo Falha ao substituir os arquivos locais pela versao remota.
   popd
   pause
   exit /b 1
