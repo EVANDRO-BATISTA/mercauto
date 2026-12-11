@@ -1,0 +1,16 @@
+{
+  "name": "mecauto",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "server"
+  ],
+  "scripts": {
+    "start": "npm --workspace=mecauto-server start",
+    "dev": "npm --workspace=mecauto-server run dev",
+    "test": "npm --workspace=mecauto-server test"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

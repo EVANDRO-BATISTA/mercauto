@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#153a32">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/assets/pwa-icon-192.png">
+    <title>MERCAUTO | Loja</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+  </head>
+  <body class="store-page">
+    <header class="store-header">
+      <a class="brand" href="/" aria-label="MECAUTO início">
+        <span class="brand-mark">M</span><img class="brand-logo" alt="" hidden><span>MERCAUTO</span>
+      </a>
+      <a class="store-tag" href="/">Trocar acesso</a>
+    </header>
+    <main class="store-main">
+      <section id="store-view">
+        <div class="store-intro">
+          <p class="eyebrow">Bem-vindo</p>
+          <h1>Escolha o que<br>você precisa.</h1>
+          <p>Pegue os produtos na prateleira e registre sua compra aqui.</p>
+        </div>
+        <div id="store-message" class="notice" role="status" hidden></div>
+        <section aria-labelledby="products-heading">
+          <div class="section-heading">
+            <div><p class="eyebrow">Disponíveis agora</p><h2 id="products-heading">Produtos</h2></div>
+            <span id="product-count" class="muted"></span>
+          </div>
+          <div id="product-grid" class="product-grid" aria-live="polite"></div>
+        </section>
+        <section class="cart-panel" aria-labelledby="cart-heading">
+          <div class="section-heading">
+            <div><p class="eyebrow">Sua seleção</p><h2 id="cart-heading">Carrinho</h2></div>
+            <span id="cart-count" class="pill">0 itens</span>
+          </div>
+          <div id="cart-items" class="cart-items"><p class="empty-state">Seu carrinho está vazio.</p></div>
+          <label class="buyer-name-label" for="buyer-name">Identificação do comprador <span class="muted">(opcional)</span>
+            <input id="buyer-name" name="buyer_name" maxlength="120" autocomplete="name" placeholder="Nome ou identificação">
+          </label>
+          <div class="cart-total"><span>Total</span><strong id="cart-total">R$ 0,00</strong></div>
+          <button id="checkout-button" class="button button-primary button-wide" disabled>Finalizar compra</button>
+        </section>
+      </section>
+      <section id="payment-view" class="payment-view" hidden>
+        <button id="back-to-cart" class="text-button" type="button">← Voltar ao carrinho</button>
+        <p class="eyebrow">Pagamento via PIX</p>
+        <h1>Finalize sua compra</h1>
+        <p class="muted">Pague o valor exato abaixo e anexe o comprovante para concluir.</p>
+        <div class="payment-card">
+          <p class="muted">Valor da compra</p>
+          <strong id="payment-total" class="payment-total"></strong>
+          <img id="pix-qr" class="pix-qr" alt="QR Code PIX para pagamento">
+          <button id="copy-pix" class="button button-secondary button-wide" type="button">Copiar código PIX</button>
+          <p id="copy-status" class="small muted" role="status"></p>
+        </div>
+        <form id="receipt-form" class="receipt-form">
+          <label for="receipt-file">Comprovante de pagamento <span class="required">*</span></label>
+          <input id="receipt-file" name="receipt" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" required>
+          <p class="small muted">Formatos aceitos: JPG, PNG, WEBP ou PDF.</p>
+          <div id="payment-message" class="notice" role="alert" hidden></div>
+          <button id="submit-receipt" class="button button-primary button-wide" type="submit">Enviar comprovante e concluir</button>
+        </form>
+      </section>
+      <section id="success-view" class="success-view" hidden>
+        <div class="success-icon" aria-hidden="true">✓</div>
+        <p class="eyebrow">Tudo certo</p>
+        <h1>Compra finalizada!</h1>
+        <p>Obrigado por comprar na MECAUTO.</p>
+        <button id="new-purchase" class="button button-primary button-wide" type="button">Iniciar nova compra</button>
+      </section>
+    </main>
+    <footer class="store-footer">MECAUTO · Autoatendimento simples e seguro</footer>
+    <script src="/assets/theme.js" defer></script>
+    <script src="/assets/pwa.js" defer></script>
+    <script type="module" src="/assets/store.js"></script>
+  </body>
+</html>

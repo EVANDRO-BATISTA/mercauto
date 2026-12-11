@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#153a32">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/assets/pwa-icon-192.png">
+    <link rel="stylesheet" href="/assets/styles.css">
+    <title>MECAUTO | Escolher acesso</title>
+  </head>
+  <body class="launch-page">
+    <main class="launch-main">
+      <a class="brand launch-brand" href="/" aria-label="MECAUTO início">
+        <span class="brand-mark">M</span><span>MECAUTO</span>
+      </a>
+      <p class="eyebrow">Mercado autônomo</p>
+      <h1>Como deseja acessar?</h1>
+      <p class="launch-description">Escolha a área para continuar. Você pode voltar a esta tela quando quiser.</p>
+      <nav class="access-options" aria-label="Escolher área de acesso">
+        <a class="access-card" href="/loja">
+          <span class="access-icon" aria-hidden="true">▣</span>
+          <span><strong>Loja</strong><small>Escolher produtos e realizar uma compra</small></span>
+          <span class="access-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="access-card" href="/admin">
+          <span class="access-icon" aria-hidden="true">▤</span>
+          <span><strong>Administração</strong><small>Gerenciar produtos, estoque e vendas</small></span>
+          <span class="access-arrow" aria-hidden="true">→</span>
+        </a>
+      </nav>
+      <button id="install-app" class="button button-secondary install-app" type="button" hidden>Instalar MECAUTO</button>
+      <p class="small install-help">
+        Para instalar, abra esta tela no Chrome ou Edge e use o menu do navegador → <strong>Instalar MECAUTO</strong>.
+        No iPhone/iPad, use Compartilhar → Adicionar à Tela de Início. Em celulares acessando pelo IP da rede,
+        a instalação exige HTTPS; no próprio computador, <code>http://localhost:3000</code> pode ser instalado sem HTTPS.
+      </p>
+      <a id="secure-app-link" class="secure-app-link" href="/" hidden>Abrir versão segura para instalar este PWA</a>
+    </main>
+    <script src="/assets/theme.js" defer></script>
+    <script src="/assets/pwa.js" defer></script>
+  </body>
+</html>

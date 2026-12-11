@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#153a32">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/assets/pwa-icon-192.png">
+    <title>MERCAUTO | Administração</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+  </head>
+  <body class="admin-page">
+    <main id="login-view" class="login-layout" hidden>
+      <form id="login-form" class="login-card">
+        <a class="brand" href="/"><span class="brand-mark">M</span><img class="brand-logo" alt="" hidden><span>MERCAUTO</span></a>
+        <p class="eyebrow">Área do fornecedor</p>
+        <h1>Entrar no painel</h1>
+        <label for="login-username">Usuário</label>
+        <input id="login-username" name="username" autocomplete="username" required>
+        <label for="login-password">Senha</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        <div id="login-message" class="notice" role="alert" hidden></div>
+        <button class="button button-primary button-wide" type="submit">Entrar</button>
+      </form>
+    </main>
+    <div id="admin-app" class="admin-shell" hidden>
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="MECAUTO: trocar acesso"><span class="brand-mark">M</span><img class="brand-logo" alt="" hidden><span>MECAUTO</span></a>
+        <p class="sidebar-label">GESTÃO</p>
+        <nav class="admin-nav" aria-label="Navegação administrativa">
+          <button class="nav-button active" data-panel="dashboard" aria-label="Visão geral" title="Visão geral">◫ <span>Visão geral</span></button>
+          <button class="nav-button" data-panel="products" aria-label="Produtos e estoque" title="Produtos e estoque">▦ <span>Produtos e estoque</span></button>
+          <button class="nav-button" data-panel="reports" aria-label="Vendas e relatórios" title="Vendas e relatórios">▤ <span>Vendas e relatórios</span></button>
+          <button class="nav-button" data-panel="settings" aria-label="Configurações" title="Configurações">⚙ <span>Configurações</span></button>
+          <button class="nav-button" data-panel="users" aria-label="Usuários admin" title="Usuários admin">♙ <span>Usuários admin</span></button>
+        </nav>
+        <div class="sidebar-bottom">
+          <a class="store-link" href="/loja" target="_blank" rel="noreferrer">↗ Abrir loja</a>
+          <button id="logout-button" class="logout-button">Sair da conta</button>
+        </div>
+      </aside>
+      <main class="admin-main">
+        <header class="admin-topbar">
+          <div><p class="eyebrow">Painel do fornecedor</p><h1 id="page-title">Visão geral</h1></div>
+          <div class="admin-user"><span class="online-dot"></span><span id="admin-username"></span></div>
+        </header>
+        <div id="admin-message" class="notice" role="status" hidden></div>
+        <section id="panel-dashboard" class="admin-panel">
+          <div class="metric-grid">
+            <article class="metric-card"><span>Faturamento de hoje</span><strong id="metric-revenue">R$ 0,00</strong><small>Vendas concluídas</small></article>
+            <article class="metric-card"><span>Vendas hoje</span><strong id="metric-sales">0</strong><small>Compras finalizadas</small></article>
+            <article class="metric-card"><span>Ticket médio</span><strong id="metric-ticket">R$ 0,00</strong><small>Média por venda</small></article>
+            <article class="metric-card metric-warning"><span>Estoque baixo</span><strong id="metric-low-stock">0</strong><small>Produtos no mínimo ou abaixo</small></article>
+          </div>
+          <div class="dashboard-columns">
+            <section class="panel-card">
+              <div class="section-heading"><div><p class="eyebrow">Atualizações ao vivo</p><h2>Vendas recentes</h2></div><span class="live-indicator"><i></i> Ao vivo</span></div>
+              <div id="recent-sales" class="table-wrap"></div>
+            </section>
+            <section class="panel-card">
+              <div class="section-heading"><div><p class="eyebrow">Atenção</p><h2>Estoque baixo</h2></div></div>
+              <div id="low-stock-list" class="low-stock-list"></div>
+            </section>
+          </div>
+        </section>
+        <section id="panel-products" class="admin-panel" hidden>
+          <div class="panel-card">
+            <div class="section-heading"><div><p class="eyebrow">Catálogo</p><h2>Produtos</h2></div><button id="add-product" class="button button-primary">+ Novo produto</button></div>
+            <div id="products-table" class="table-wrap"></div>
+          </div>
+        </section>
+        <section id="panel-reports" class="admin-panel" hidden>
+          <div class="panel-card">
+            <div class="section-heading"><div><p class="eyebrow">Acompanhe o caixa</p><h2>Relatório de vendas</h2></div></div>
+            <div class="filter-row">
+              <label>Período
+                <select id="report-period">
+                  <option value="today">Hoje</option><option value="week">Últimos 7 dias</option><option value="month">Últimos 30 dias</option><option value="custom">Personalizado</option>
+                </select>
+              </label>
+              <label class="date-field" hidden>De <input id="report-start" type="date"></label>
+              <label class="date-field" hidden>Até <input id="report-end" type="date"></label>
+              <button id="filter-sales" class="button button-secondary">Aplicar filtro</button>
+              <button id="export-sales" class="button button-secondary">Exportar CSV</button>
+            </div>
+            <div id="sales-table" class="table-wrap"></div>
+          </div>
+        </section>
+        <section id="panel-settings" class="admin-panel" hidden>
+          <form id="settings-form" class="panel-card settings-form">
+            <div><p class="eyebrow">Recebimentos</p><h2>Configurações</h2></div>
+            <fieldset>
+              <legend>Dados para PIX</legend>
+              <div class="form-grid">
+                <label>Tipo de chave
+                  <select name="pix_key_type" required>
+                    <option value="cpf">CPF</option><option value="cnpj">CNPJ</option><option value="email">E-mail</option><option value="telefone">Telefone</option><option value="aleatoria">Aleatória</option>
+                  </select>
+                </label>
+                <label>Chave PIX<input name="pix_key" maxlength="100" required></label>
+                <label>Nome do recebedor<input name="pix_receiver_name" maxlength="25" required></label>
+                <label>Cidade<input name="pix_city" maxlength="15" required></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Aparência da aplicação</legend>
+              <label for="primary-color">Cor principal
+                <input id="primary-color" name="primary_color" type="color" value="#153a32">
+              </label>
+              <p class="small muted">A cor é pré-visualizada ao selecionar; salve as configurações para mantê-la na loja e no painel.</p>
+            </fieldset>
+            <fieldset>
+              <legend>Armazenamento de comprovantes</legend>
+              <label>Caminho absoluto da pasta
+                <input name="receipt_directory" placeholder="C:\\Mecauto\\Comprovantes ou /mnt/rede/comprovantes" required>
+              </label>
+              <p class="small muted">A pasta precisa existir e permitir leitura e escrita pelo usuário que executa o MECAUTO.</p>
+            </fieldset>
+            <div id="settings-message" class="notice" role="status" hidden></div>
+            <button class="button button-primary" type="submit">Validar e salvar configurações</button>
+          </form>
+          <form id="logo-form" class="panel-card logo-settings">
+            <div class="section-heading">
+              <div><p class="eyebrow">Identidade visual</p><h2>Logo da aplicação</h2></div>
+            </div>
+            <p class="muted small">A logo aparece na loja e no painel. Para melhor resultado, use uma imagem PNG ou WEBP com fundo transparente.</p>
+            <div class="logo-preview-wrap">
+              <span class="brand-mark logo-fallback">M</span>
+              <img id="logo-preview" class="logo-preview" alt="Prévia da logo atual" hidden>
+            </div>
+            <label for="logo-file">Escolher nova logo
+              <input id="logo-file" name="logo" type="file" accept="image/jpeg,image/png,image/webp">
+            </label>
+            <p class="small muted">JPG, PNG ou WEBP. Tamanho máximo: 5 MB.</p>
+            <div id="logo-message" class="notice" role="status" hidden></div>
+            <div class="logo-actions">
+              <button class="button button-primary" type="submit">Salvar logo</button>
+              <button id="remove-logo" class="button button-secondary" type="button">Remover logo</button>
+            </div>
+          </form>
+        </section>
+        <section id="panel-users" class="admin-panel" hidden>
+          <div class="panel-card">
+            <div class="section-heading">
+              <div><p class="eyebrow">Acessos protegidos</p><h2>Usuários administradores</h2></div>
+              <button id="add-user" class="button button-primary">+ Novo usuário</button>
+            </div>
+            <p class="muted small">Todos os usuários desta lista têm acesso completo ao painel e podem gerenciar outros acessos.</p>
+            <div id="users-table" class="table-wrap"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <dialog id="user-dialog" class="product-dialog">
+      <form id="user-form">
+        <div class="section-heading">
+          <div><p class="eyebrow">Acesso administrativo</p><h2 id="user-dialog-title">Novo usuário</h2></div>
+          <button id="close-user-dialog" class="icon-button" type="button" aria-label="Fechar">×</button>
+        </div>
+        <input name="id" type="hidden">
+        <label>Usuário
+          <input name="username" maxlength="80" autocomplete="username" required>
+        </label>
+        <label>Senha
+          <input name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password">
+        </label>
+        <p id="user-password-hint" class="small muted">Mínimo de 12 caracteres.</p>
+        <div id="user-form-message" class="notice" role="alert" hidden></div>
+        <button class="button button-primary button-wide" type="submit">Salvar usuário</button>
+      </form>
+    </dialog>
+    <dialog id="product-dialog" class="product-dialog">
+      <form id="product-form" enctype="multipart/form-data">
+        <div class="section-heading"><div><p class="eyebrow">Catálogo</p><h2 id="product-dialog-title">Novo produto</h2></div><button id="close-product-dialog" class="icon-button" type="button" aria-label="Fechar">×</button></div>
+        <input name="id" type="hidden">
+        <label>Nome<input name="name" maxlength="120" required></label>
+        <label>Código/SKU<input name="sku" maxlength="80"></label>
+        <div class="form-grid">
+          <label>Preço (R$)<input name="price" type="number" min="0.01" step="0.01" required></label>
+          <label>Estoque atual<input name="stock_quantity" type="number" min="0" step="1" required></label>
+          <label>Estoque mínimo<input name="minimum_stock" type="number" min="0" step="1" required></label>
+          <label>Foto<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        </div>
+        <label class="checkbox-label"><input name="active" type="checkbox" checked> Produto ativo na loja</label>
+        <div id="product-form-message" class="notice" role="alert" hidden></div>
+        <button class="button button-primary button-wide" type="submit">Salvar produto</button>
+      </form>
+    </dialog>
+    <dialog id="receipt-dialog" class="product-dialog receipt-dialog">
+      <div class="section-heading">
+        <div><p class="eyebrow">Venda</p><h2 id="receipt-dialog-title">Comprovante</h2></div>
+        <button id="close-receipt-dialog" class="icon-button" type="button" aria-label="Fechar visualização">×</button>
+      </div>
+      <iframe id="receipt-frame" class="receipt-frame" title="Visualização do comprovante"></iframe>
+    </dialog>
+    <script src="/assets/theme.js" defer></script>
+    <script src="/assets/pwa.js" defer></script>
+    <script type="module" src="/assets/admin.js"></script>
+  </body>
+</html>
