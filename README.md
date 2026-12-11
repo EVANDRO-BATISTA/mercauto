@@ -21,6 +21,26 @@ Ou dê duplo clique em **Iniciar MECAUTO.bat**. Na primeira execução, o inicia
 
 Na primeira inicialização, o MECAUTO cria `server/.env`, gera credenciais administrativas seguras e as mostra no terminal. Guarde a senha exibida. Nas próximas execuções, basta `npm start` ou abrir novamente **Iniciar MECAUTO.bat**. O usuário inicial é `admin`.
 
+### Atualizar no servidor Windows
+
+O servidor busca as atualizações publicadas no GitHub; alterações que ainda estejam apenas na máquina de desenvolvimento não serão baixadas. Na máquina de desenvolvimento, envie as alterações para a branch `main`:
+
+```powershell
+git add .
+git commit -m "Descreva a atualização"
+git push origin main
+```
+
+No servidor, instale Git for Windows e Node.js 22.13 ou superior. Faça a clonagem inicial em `C:\MECAUTO` e instale as dependências:
+
+```powershell
+git clone https://github.com/EVANDRO-BATISTA/mercauto.git C:\MECAUTO
+cd C:\MECAUTO
+npm ci
+```
+
+Inicie o MECAUTO uma vez para criar `server/.env` e os dados locais, e configure o serviço do Windows para usar essa pasta. Nas atualizações seguintes, pare o serviço, execute `Atualizar MECAUTO.bat` e inicie o serviço novamente. O script atualiza somente a branch `main`, recusa alterações locais em arquivos versionados e executa `npm ci`. O `.env`, o banco SQLite em `server/data` e os arquivos em `server/uploads` não são versionados e permanecem no servidor. Faça cópia de segurança desses dados antes de atualizações importantes.
+
 ### Linux/macOS
 
 ```sh
