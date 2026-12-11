@@ -3,6 +3,7 @@ setlocal
 
 set "INSTALL_DIR=C:\MECAUTO"
 set "REPO_URL=https://github.com/EVANDRO-BATISTA/mercauto.git"
+set "REPO_URL_ALT=https://github.com/EVANDRO-BATISTA/mercauto"
 set "BRANCH=main"
 
 where git >nul 2>nul
@@ -49,7 +50,7 @@ if errorlevel 1 (
 )
 
 for /f "delims=" %%R in ('git remote get-url origin 2^>nul') do set "CURRENT_REMOTE=%%R"
-if /I not "%CURRENT_REMOTE%"=="%REPO_URL%" (
+if /I not "%CURRENT_REMOTE%"=="%REPO_URL%" if /I not "%CURRENT_REMOTE%"=="%REPO_URL_ALT%" (
   echo O repositorio origin nao corresponde ao repositorio esperado:
   echo %REPO_URL%
   popd

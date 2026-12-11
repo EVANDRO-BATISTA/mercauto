@@ -39,7 +39,7 @@ cd C:\MECAUTO
 npm ci
 ```
 
-Inicie o MECAUTO uma vez para criar `server/.env` e os dados locais, e configure o serviço do Windows para usar essa pasta. Nas atualizações seguintes, pare o serviço, execute `Atualizar MECAUTO.bat` e inicie o serviço novamente. O script atualiza somente a branch `main`, recusa alterações locais em arquivos versionados e executa `npm ci`. O `.env`, o banco SQLite em `server/data` e os arquivos em `server/uploads` não são versionados e permanecem no servidor. Faça cópia de segurança desses dados antes de atualizações importantes.
+Inicie o MECAUTO uma vez para criar `server/.env` e os dados locais, e configure o serviço do Windows para usar essa pasta. Nas atualizações seguintes, pare o serviço, execute `Atualizar MECAUTO.bat` e inicie o serviço novamente. O script atualiza somente a branch `main`, aceita o remoto oficial com ou sem o sufixo `.git`, recusa alterações locais em arquivos versionados e executa `npm ci`. O `.env`, o banco SQLite em `server/data` e os arquivos em `server/uploads` não são versionados e permanecem no servidor. Faça cópia de segurança desses dados antes de atualizações importantes.
 
 ### Linux/macOS
 
