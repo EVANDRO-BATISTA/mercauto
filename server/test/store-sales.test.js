@@ -78,6 +78,46 @@ test("checkout aceita identificação opcional e rejeita identificações invál
   assert.match(csvText, /Comprador/);
   assert.match(csvText, /Ana/);
 
+  const completedAt = new Date(2024, 0, 11, 12).toISOString();
+  db.prepare("UPDATE sales SET completed_at = ? WHERE id = ?").run(completedAt, sale.sale_id);
+  const secondCompletedAt = new Date(2024, 0, 11, 15).toISOString();
+  db.prepare(`
+    INSERT INTO sales (status, total_cents, receipt_path, completed_at)
+    VALUES ('completed', 700, ?, ?)
+  `).run(db.prepare("SELECT receipt_path FROM sales WHERE id = ?").get(sale.sale_id).receipt_path, secondCompletedAt);
+  const range = new URLSearchParams({
+    start: new Date("2024-01-01T00:00:00").toISOString(),
+    end: new Date("2024-01-14T23:59:59.999").toISOString(),
+  });
+  const reportForRange = await fetch(`${origin}/api/admin/sales?${range}`, {
+    headers: { Cookie: cookie },
+  });
+  const reportSales = await reportForRange.json();
+  assert.equal(reportSales.length, 2);
+  const dashboard = await fetch(`${origin}/api/admin/dashboard?${range}`, {
+    headers: { Cookie: cookie },
+  });
+  assert.equal(dashboard.status, 200);
+  const metrics = await dashboard.json();
+  assert.equal(metrics.sales_count, reportSales.length);
+  assert.equal(metrics.revenue_cents, reportSales.reduce((total, item) => total + item.total_cents, 0));
+  assert.equal(metrics.revenue_cents, 1200);
+  assert.equal(metrics.average_ticket_cents, 600);
+  assert.ok(metrics.recent_sales.some((item) => item.id === sale.sale_id));
+
+  const outsidePeriodRange = new URLSearchParams({
+    start: new Date("2024-01-12T00:00:00").toISOString(),
+    end: new Date("2024-01-14T23:59:59.999").toISOString(),
+  });
+  const outsidePeriod = await fetch(`${origin}/api/admin/dashboard?${outsidePeriodRange}`, {
+    headers: { Cookie: cookie },
+  });
+  assert.equal((await outsidePeriod.json()).sales_count, 0);
+  const invalidDateRange = await fetch(`${origin}/api/admin/dashboard?start=2024-01-14&end=2024-01-03`, {
+    headers: { Cookie: cookie },
+  });
+  assert.equal(invalidDateRange.status, 400);
+
   const anonymous = await fetch(`${origin}/api/store/sales`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

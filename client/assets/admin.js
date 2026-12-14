@@ -16,6 +16,22 @@ const receiptDialog = document.querySelector("#receipt-dialog");
 const receiptFrame = document.querySelector("#receipt-frame");
 let currentUser = null;
 let eventSource = null;
+let currentReportSales = [];
+let currentReportRangeLabel = "Hoje";
+let dashboardRequestId = 0;
+
+function periodParams(period, start, end) {
+  const params = new URLSearchParams();
+  if (period !== "custom") {
+    params.set("period", period);
+    return params;
+  }
+  if (!start || !end) throw new Error("Selecione as datas inicial e final.");
+  if (start > end) throw new Error("A data inicial deve ser anterior ou igual à data final.");
+  params.set("start", new Date(`${start}T00:00:00`).toISOString());
+  params.set("end", new Date(`${end}T23:59:59.999`).toISOString());
+  return params;
+}
 
 async function api(url, options = {}) {
   const response = await fetch(url, options);
@@ -150,18 +166,77 @@ function connectEvents() {
 }
 
 async function loadDashboard() {
+  const requestId = ++dashboardRequestId;
+  const rangeLabel = document.querySelector("#dashboard-range-label");
+  let start;
+  let end;
+  let period;
+  let params;
   try {
-    const data = await api("/api/admin/dashboard");
-    document.querySelector("#metric-revenue").textContent = money(data.revenue_cents);
-    document.querySelector("#metric-sales").textContent = data.sales_count;
-    document.querySelector("#metric-ticket").textContent = money(data.average_ticket_cents);
-    document.querySelector("#metric-low-stock").textContent = data.low_stock.length;
-    renderRecentSales(data.recent_sales);
-    renderLowStock(data.low_stock);
+    period = document.querySelector("#dashboard-period").value;
+    start = document.querySelector("#dashboard-start").value;
+    end = document.querySelector("#dashboard-end").value;
+    params = periodParams(period, start, end);
+    rangeLabel.textContent = "Atualizando indicadores...";
+    const sales = await api(`/api/admin/sales?${params}`);
+    if (requestId !== dashboardRequestId) return;
+    const revenueCents = sales.reduce((total, sale) => total + Number(sale.total_cents), 0);
+    document.querySelector("#metric-revenue").textContent = money(revenueCents);
+    document.querySelector("#metric-sales").textContent = sales.length;
+    document.querySelector("#metric-ticket").textContent = money(
+      sales.length ? Math.round(revenueCents / sales.length) : 0,
+    );
+    renderRecentSales(sales.slice(0, 20));
+    rangeLabel.textContent = period === "custom"
+      ? `Indicadores do período: ${formatDateOnly(start)} a ${formatDateOnly(end)}`
+      : `Indicadores: ${document.querySelector("#dashboard-period").selectedOptions[0].textContent}`;
   } catch (error) {
-    notice(adminMessage, error.message);
+    if (requestId === dashboardRequestId) {
+      rangeLabel.textContent = "Não foi possível atualizar os indicadores.";
+      notice(adminMessage, error.message);
+    }
+    return;
+  }
+  try {
+    const dashboard = await api("/api/admin/dashboard");
+    if (requestId === dashboardRequestId) renderLowStock(dashboard.low_stock);
+  } catch (error) {
+    if (requestId === dashboardRequestId) notice(adminMessage, error.message);
   }
 }
+
+function localDateValue(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function formatDateOnly(value) {
+  return new Intl.DateTimeFormat("pt-BR", { dateStyle: "long" })
+    .format(new Date(`${value}T12:00:00`));
+}
+
+const dashboardToday = new Date();
+document.querySelector("#dashboard-period").addEventListener("change", (event) => {
+  const custom = event.target.value === "custom";
+  document.querySelectorAll(".dashboard-date-field").forEach((field) => { field.hidden = !custom; });
+  if (!custom) loadDashboard();
+});
+document.querySelector("#dashboard-start").value = localDateValue(dashboardToday);
+document.querySelector("#dashboard-end").value = localDateValue(dashboardToday);
+document.querySelector("#dashboard-filter").addEventListener("submit", (event) => {
+  event.preventDefault();
+  loadDashboard();
+});
+const refreshDashboardForValidRange = () => {
+  if (document.querySelector("#dashboard-period").value !== "custom") return;
+  const start = document.querySelector("#dashboard-start").value;
+  const end = document.querySelector("#dashboard-end").value;
+  if (start && end && start <= end) loadDashboard();
+};
+document.querySelector("#dashboard-start").addEventListener("change", refreshDashboardForValidRange);
+document.querySelector("#dashboard-end").addEventListener("change", refreshDashboardForValidRange);
 
 function receiptButton(saleId) {
   const button = document.createElement("button");
@@ -181,7 +256,7 @@ receiptDialog.addEventListener("close", () => receiptFrame.removeAttribute("src"
 function renderRecentSales(sales) {
   const root = document.querySelector("#recent-sales");
   if (!sales.length) {
-    root.innerHTML = '<p class="empty-state">As vendas concluídas aparecerão aqui.</p>';
+    root.innerHTML = '<p class="empty-state">Nenhuma venda concluída no período selecionado.</p>';
     return;
   }
   const table = document.createElement("table");
@@ -450,18 +525,16 @@ async function deleteProduct(product) {
 
 async function loadSales() {
   const period = document.querySelector("#report-period").value;
-  const params = new URLSearchParams();
-  if (period === "custom") {
+  try {
     const start = document.querySelector("#report-start").value;
     const end = document.querySelector("#report-end").value;
-    if (!start || !end) return;
-    params.set("start", new Date(`${start}T00:00:00`).toISOString());
-    params.set("end", new Date(`${end}T23:59:59.999`).toISOString());
-  } else {
-    params.set("period", period);
-  }
-  try {
+    const params = periodParams(period, start, end);
+    const rangeLabel = period === "custom"
+      ? `${start} a ${end}`
+      : document.querySelector("#report-period").selectedOptions[0].textContent;
     const sales = await api(`/api/admin/sales?${params}`);
+    currentReportSales = sales;
+    currentReportRangeLabel = rangeLabel;
     renderSales(sales);
     document.querySelector("#export-sales").dataset.query = params.toString();
   } catch (error) {
@@ -497,6 +570,65 @@ document.querySelector("#filter-sales").addEventListener("click", loadSales);
 document.querySelector("#export-sales").addEventListener("click", () => {
   const query = document.querySelector("#export-sales").dataset.query || "period=today";
   window.location.href = `/api/admin/sales.csv?${query}`;
+});
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character]);
+}
+
+document.querySelector("#export-sales-pdf").addEventListener("click", () => {
+  const printWindow = window.open("", "_blank");
+  if (!printWindow) {
+    notice(adminMessage, "Permita pop-ups para gerar o relatório em PDF.");
+    return;
+  }
+  const totalCents = currentReportSales.reduce((total, sale) => total + Number(sale.total_cents), 0);
+  const rows = currentReportSales.map((sale) => `
+    <tr>
+      <td>#${escapeHtml(sale.id)}</td>
+      <td>${escapeHtml(sale.buyer_name || "—")}</td>
+      <td>${escapeHtml(formatDate(sale.completed_at))}</td>
+      <td>${escapeHtml(sale.items.map((item) => `${item.quantity}× ${item.product_name}`).join(", "))}</td>
+      <td>${escapeHtml(money(sale.total_cents))}</td>
+    </tr>`).join("");
+  printWindow.document.write(`<!doctype html>
+    <html lang="pt-BR">
+      <head>
+        <meta charset="utf-8">
+        <title>Relatório de vendas - MERCAUTO</title>
+        <style>
+          body { color: #172923; font: 12px Arial, sans-serif; margin: 32px; }
+          h1 { margin-bottom: 6px; }
+          .summary { display: flex; gap: 32px; margin: 24px 0; }
+          .summary strong { display: block; font-size: 18px; margin-top: 5px; }
+          table { border-collapse: collapse; width: 100%; }
+          th, td { border-bottom: 1px solid #dce4de; padding: 9px 6px; text-align: left; }
+          th { color: #53665b; font-size: 10px; text-transform: uppercase; }
+          @media print { body { margin: 12mm; } }
+        </style>
+      </head>
+      <body>
+        <h1>Relatório de vendas</h1>
+        <p>MERCAUTO · Período: ${escapeHtml(currentReportRangeLabel)}</p>
+        <div class="summary">
+          <div>Vendas filtradas<strong>${currentReportSales.length}</strong></div>
+          <div>Total da movimentação<strong>${escapeHtml(money(totalCents))}</strong></div>
+        </div>
+        <table>
+          <thead><tr><th>Venda</th><th>Comprador</th><th>Data e hora</th><th>Itens</th><th>Total</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="5">Nenhuma venda encontrada nesse período.</td></tr>'}</tbody>
+        </table>
+      </body>
+    </html>`);
+  printWindow.document.close();
+  printWindow.focus();
+  printWindow.print();
 });
 
 async function loadSettings() {

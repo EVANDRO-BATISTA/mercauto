@@ -599,19 +599,23 @@ app.post("/api/store/sales/:id/receipt", receiptUpload.single("receipt"), asyncR
 }));
 
 app.get("/api/admin/dashboard", requireAdmin, (req, res) => {
+  let range;
+  try {
+    range = getReportRange(req.query);
+  } catch (error) {
+    return sendError(res, 400, error.message);
+  }
   const summary = db.prepare(`
     SELECT COUNT(*) AS sales_count, COALESCE(SUM(total_cents), 0) AS revenue_cents,
            COALESCE(ROUND(AVG(total_cents)), 0) AS average_ticket_cents
-    FROM sales WHERE status = 'completed' AND date(completed_at, 'localtime') = date('now', 'localtime')
-  `).get();
+    FROM sales WHERE status = 'completed' AND completed_at >= ? AND completed_at < ?
+  `).get(range.start, range.end);
   const lowStock = db.prepare(`
     SELECT id, name, sku, stock_quantity, minimum_stock
     FROM products WHERE active = 1 AND stock_quantity <= minimum_stock
     ORDER BY stock_quantity ASC, name COLLATE NOCASE
   `).all();
-  const recentSales = db.prepare(`
-    SELECT * FROM sales WHERE status = 'completed' ORDER BY completed_at DESC LIMIT 20
-  `).all().map((sale) => saleDto({ ...sale, items: getSaleItems(sale.id) }));
+  const recentSales = listSales(range.start, range.end).slice(0, 20);
   res.json({ ...summary, low_stock: lowStock, recent_sales: recentSales });
 });
 

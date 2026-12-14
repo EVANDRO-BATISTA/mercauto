@@ -47,10 +47,25 @@
         </header>
         <div id="admin-message" class="notice" role="status" hidden></div>
         <section id="panel-dashboard" class="admin-panel">
+          <form id="dashboard-filter" class="filter-row dashboard-filter-row">
+            <label>Período
+              <select id="dashboard-period">
+                <option value="today">Hoje</option><option value="week">Últimos 7 dias</option><option value="month">Últimos 30 dias</option><option value="custom">Personalizado</option>
+              </select>
+            </label>
+            <label class="dashboard-date-field" hidden>De
+              <input id="dashboard-start" type="date" required>
+            </label>
+            <label class="dashboard-date-field" hidden>Até
+              <input id="dashboard-end" type="date" required>
+            </label>
+            <button id="filter-dashboard" class="button button-secondary" type="submit">Aplicar filtro</button>
+          </form>
+          <p id="dashboard-range-label" class="small muted" role="status" aria-live="polite">Aguardando atualização dos indicadores.</p>
           <div class="metric-grid">
-            <article class="metric-card"><span>Faturamento de hoje</span><strong id="metric-revenue">R$ 0,00</strong><small>Vendas concluídas</small></article>
-            <article class="metric-card"><span>Vendas hoje</span><strong id="metric-sales">0</strong><small>Compras finalizadas</small></article>
-            <article class="metric-card"><span>Ticket médio</span><strong id="metric-ticket">R$ 0,00</strong><small>Média por venda</small></article>
+            <article class="metric-card"><span>Faturamento</span><strong id="metric-revenue">R$ 0,00</strong><small>Período selecionado</small></article>
+            <article class="metric-card"><span>Vendas</span><strong id="metric-sales">0</strong><small>Período selecionado</small></article>
+            <article class="metric-card"><span>Ticket médio</span><strong id="metric-ticket">R$ 0,00</strong><small>Período selecionado</small></article>
             <article class="metric-card metric-warning"><span>Estoque baixo</span><strong id="metric-low-stock">0</strong><small>Produtos no mínimo ou abaixo</small></article>
           </div>
           <div class="dashboard-columns">
@@ -83,7 +98,9 @@
               <label class="date-field" hidden>Até <input id="report-end" type="date"></label>
               <button id="filter-sales" class="button button-secondary">Aplicar filtro</button>
               <button id="export-sales" class="button button-secondary">Exportar CSV</button>
+              <button id="export-sales-pdf" class="button button-secondary">Exportar PDF</button>
             </div>
+            <p class="small muted">Na janela de impressão, escolha "Salvar como PDF" para baixar o relatório.</p>
             <div id="sales-table" class="table-wrap"></div>
           </div>
         </section>
