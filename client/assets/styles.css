@@ -126,7 +126,9 @@ label { color: #34443c; display: flex; flex-direction: column; font-size: .84rem
 .admin-page { background: #f5f7f5; }
 .admin-shell { min-height: 100vh; }
 .sidebar { background: var(--green); bottom: 0; color: var(--on-green); display: flex; flex-direction: column; left: 0; padding: 1.5rem 1rem; position: fixed; top: 0; width: 245px; z-index: 3; }
-.sidebar .brand { margin: 0 .45rem 2.6rem; }
+.sidebar .brand { display: flex; flex-wrap: wrap; margin: 0 .45rem 2.6rem; max-width: calc(100% - .9rem); min-width: 0; width: calc(100% - .9rem); }
+.sidebar .brand > span:last-child { flex: 0 0 100%; min-width: 0; }
+.sidebar .brand-logo { flex: 0 1 150px; max-width: 100%; }
 .sidebar .brand-mark { background: #d4eee0; color: var(--green-text); }
 .sidebar-label { color: var(--on-green-muted); font-size: .65rem; font-weight: 700; letter-spacing: .14em; padding: 0 .7rem; }
 .admin-nav { display: grid; gap: .35rem; }
@@ -217,8 +219,8 @@ legend { color: #53665b; font-size: .82rem; font-weight: 700; padding: 0 .35rem;
 }
 @media (max-width: 700px) {
   .sidebar { align-content: center; bottom: auto; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; height: 100px; left: 0; padding: .45rem .75rem .35rem; right: 0; top: 0; width: auto; }
-  .sidebar .brand { grid-column: 1; grid-row: 1; margin: 0 .1rem; }
-  .sidebar .brand-logo { height: 30px; max-width: 60px; }
+  .sidebar .brand { grid-column: 1; grid-row: 1; margin: 0 .1rem; max-width: 100%; width: calc(100% - .2rem); }
+  .sidebar .brand-logo { flex-basis: 60px; height: 30px; max-width: 60px; }
   .sidebar-label { display: none; }
   .sidebar-bottom { align-items: center; display: flex; gap: .1rem; grid-column: 2; grid-row: 1; justify-self: end; margin: 0; }
   .store-link, .logout-button { font-size: .68rem; padding: .45rem .3rem; white-space: nowrap; }
